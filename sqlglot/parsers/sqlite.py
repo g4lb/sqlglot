@@ -327,6 +327,19 @@ class SQLiteParser(parser.Parser):
 
         return this
 
+    def _parse_primary_key_part(self) -> exp.Expr | None:
+        # https://www.sqlite.org/syntax/indexed-column.html
+        this = super()._parse_primary_key_part()
+
+        while self._match(TokenType.COLLATE):
+            collate = self.expression(exp.Collate(this=this, expression=self._parse_unary()))
+            self._normalize_collate(collate)
+            this = collate
+
+        if self._match_set((TokenType.ASC, TokenType.DESC), advance=False):
+            return self._parse_ordered(lambda: this)
+        return this
+
     def _parse_ddl_on_conflict(self) -> exp.OnConflict | None:
         if not self._match_text_seq("ON", "CONFLICT"):
             return None

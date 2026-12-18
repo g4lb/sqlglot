@@ -1961,6 +1961,16 @@ class TestSQLite(Validator):
             "INSERT INTO tbl (x, y) VALUES (1, 'a') ON CONFLICT(x) WHERE x > 0 DO UPDATE SET y = excluded.y"
         )
         self.validate_identity("CREATE TABLE foo (id INTEGER PRIMARY KEY ASC)")
+        self.validate_identity(
+            "CREATE TABLE accounts (name TEXT NOT NULL, PRIMARY KEY (name COLLATE NOCASE))"
+        )
+        self.validate_identity("CREATE TABLE t (a TEXT, PRIMARY KEY (a DESC))")
+        self.validate_identity(
+            "CREATE TABLE t (a TEXT, b INTEGER, PRIMARY KEY (a COLLATE NOCASE DESC, b ASC))"
+        )
+        self.validate_identity(
+            "CREATE TABLE t (a TEXT, PRIMARY KEY (a ASC))", "CREATE TABLE t (a TEXT PRIMARY KEY)"
+        )
         self.validate_identity("CREATE TEMPORARY TABLE foo (id INTEGER)")
         self.validate_identity("CREATE VIRTUAL TABLE docs USING fts5(title, content)")
         self.validate_identity("CREATE VIRTUAL TABLE IF NOT EXISTS docs USING fts5(title, content)")
